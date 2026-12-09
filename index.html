@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>REDIHAT LABS Flash &amp; Extract Tool — Custom ESP32 .BIN Flasher &amp; Extractor</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308080a'/%3E%3Cpath d='M36 8L14 36h16l-4 20 24-28H34l2-20z' fill='%23ff1e38'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="modulepreload" href="js/esptool-js.js?v=0.7.2">
+    <link rel="modulepreload" href="js/webusb-serial.js?v=10.5.3">
+</head>
+<body>
+    <canvas id="matrix-canvas"></canvas>
+    <div class="background-glow"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">REDIHAT LABS</div>
+            <h1>REDIHAT Labs Flash &amp; Extract Tool</h1>
+            <p class="subtitle">Zero-install browser ESP32 Custom .BIN Flasher &amp; USB Hardware Firmware Extractor for Desktop (Windows / Linux), macOS, and Android via USB-OTG.</p>
+            <div class="platform-bar" aria-label="Supported Platforms and Browsers">
+                <span class="platform-badge">
+                    <svg class="badge-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+                    Windows &amp; Linux
+                </span>
+                <span class="platform-badge">
+                    <svg class="badge-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                    macOS
+                </span>
+                <span class="platform-badge">
+                    <svg class="badge-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/></svg>
+                    Android Chrome (WebUSB OTG)
+                </span>
+                <span class="platform-badge browser-badge">
+                    <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+                    Chrome &bull; Edge &bull; Opera
+                </span>
+            </div>
+        </header>
+
+        <div class="hero-divider"></div>
+
+        <main>
+            <!-- Section 1: Custom .BIN Flash Tool -->
+            <section class="custom-tool-section" id="custom-flash-tool">
+                <h2>1. Custom .BIN Flash Tool</h2>
+                <div class="flash-card glass custom-tool-card">
+                    <div class="custom-tool-header">
+                        <h3>Flash Custom Firmware (.bin)</h3>
+                        <p>Flash single merged binaries at <code>0x0</code> or multi-part bootloader, partition table, and app binaries for ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3 / ESP32-C6 directly in browser memory. Zero files are ever uploaded.</p>
+                    </div>
+
+                    <div id="custom-dropzone" class="custom-dropzone" tabindex="0" role="button" aria-label="Drop or select ESP32 .bin firmware files">
+                        <span class="custom-dropzone-title">Drop .bin File(s) Here or Click to Browse</span>
+                        <span class="custom-dropzone-sub">Single merged .bin defaults to 0x0 &bull; Add rows for split bootloader / partitions / app offsets</span>
+                        <input type="file" id="custom-file-picker" class="hidden" multiple>
+                    </div>
+
+                    <datalist id="esp-offset-presets">
+                        <option value="0x0">Merged Binary (0x0)</option>
+                        <option value="0x1000">ESP32 Bootloader (0x1000)</option>
+                        <option value="0x8000">Partition Table (0x8000)</option>
+                        <option value="0xe000">boot_app0.bin (0xe000)</option>
+                        <option value="0x10000">App Firmware (0x10000)</option>
+                    </datalist>
+
+                    <div id="custom-bin-rows" class="custom-bin-rows"></div>
+
+                    <div class="custom-row-actions">
+                        <div class="custom-row-action-btns">
+                            <button type="button" id="custom-add-row-btn" class="custom-mini-btn">+ Add Flash Offset Row</button>
+                            <button type="button" id="custom-clear-rows-btn" class="custom-mini-btn">Clear Files</button>
+                        </div>
+                        <span id="custom-total-size" class="custom-total-size">0 files selected</span>
+                    </div>
+
+                    <div class="step-speed-bar">
+                        <span class="step-variant-label">Flash Settings</span>
+                        <div class="flash-speed-switch" role="group" aria-label="Custom Flash Tool Speed Mode">
+                            <button type="button" class="speed-btn" data-custom-baud="115200" data-speed-label="SAFE">
+                                <span class="speed-name">SAFE</span>
+                                <span class="speed-baud">115,200 baud</span>
+                            </button>
+                            <button type="button" class="speed-btn" data-custom-baud="460800" data-speed-label="FAST">
+                                <span class="speed-name">FAST</span>
+                                <span class="speed-baud">460,800 (~4x)</span>
+                            </button>
+                            <button type="button" class="speed-btn active" data-custom-baud="921600" data-speed-label="FASTER">
+                                <span class="speed-name">FASTER</span>
+                                <span class="speed-baud">921,600 (Turbo)</span>
+                            </button>
+                        </div>
+
+                        <div class="custom-spi-grid">
+                            <div class="custom-spi-field">
+                                <label for="custom-flash-size">Flash Size</label>
+                                <select id="custom-flash-size" class="custom-spi-select">
+                                    <option value="keep" selected>keep (Default)</option>
+                                    <option value="detect">detect</option>
+                                    <option value="2MB">2MB</option>
+                                    <option value="4MB">4MB</option>
+                                    <option value="8MB">8MB</option>
+                                    <option value="16MB">16MB</option>
+                                </select>
+                            </div>
+                            <div class="custom-spi-field">
+                                <label for="custom-flash-mode">Flash Mode</label>
+                                <select id="custom-flash-mode" class="custom-spi-select">
+                                    <option value="keep" selected>keep (Default)</option>
+                                    <option value="dio">dio</option>
+                                    <option value="qio">qio</option>
+                                    <option value="dout">dout</option>
+                                    <option value="qout">qout</option>
+                                </select>
+                            </div>
+                            <div class="custom-spi-field">
+                                <label for="custom-flash-freq">Flash Freq</label>
+                                <select id="custom-flash-freq" class="custom-spi-select">
+                                    <option value="keep" selected>keep (Default)</option>
+                                    <option value="40m">40m</option>
+                                    <option value="80m">80m</option>
+                                    <option value="26m">26m</option>
+                                    <option value="20m">20m</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label class="erase-toggle-row" for="custom-erase-checkbox">
+                            <input type="checkbox" id="custom-erase-checkbox">
+                            <span>Full Chip Erase before flashing <small>(recommended when changing firmware types)</small></span>
+                        </label>
+                    </div>
+
+                    <div id="custom-power-off-disclaimer" class="power-off-disclaimer">
+                        <div class="power-off-title">&#9888;&#65039; Power Switch Notice &mdash; Keep Toggle Switch OFF</div>
+                        <p>If your ESP32 board / battery device has a physical <strong>power toggle switch</strong> (such as HackBox or Slender CYD), turn it <strong>OFF</strong> before plugging USB or flashing. USB will power the bootloader safely without battery back-feed.</p>
+                    </div>
+
+                    <div class="flash-primary-actions">
+                        <button type="button" id="custom-flash-btn" class="custom-flash-btn">Flash Custom .bin (FASTER 921600)</button>
+                        <button type="button" id="custom-erase-btn" class="custom-erase-btn">Erase Flash Only</button>
+                    </div>
+
+                    <div id="custom-serial-unsupported-msg" class="serial-unsupported hidden">
+                        USB flashing &amp; extraction require Google Chrome / Edge / Opera on Windows, macOS, or Linux (Web Serial), or Google Chrome on Android with a USB-OTG adapter (WebUSB).
+                    </div>
+
+                    <div id="custom-live-panel" class="flash-live-panel hidden">
+                        <div class="flash-live-header">
+                            <span id="custom-boot-pill" class="flash-boot-pill hidden">&#9888;&#65039; HOLD BOOT BUTTON IF SYNCING STALLS</span>
+                            <span id="custom-stage-text" class="flash-stage-text">Idle</span>
+                            <span id="custom-pct-text" class="flash-pct-text">0%</span>
+                        </div>
+                        <div class="flash-progress-track">
+                            <div id="custom-progress-fill" class="flash-progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <div id="custom-error-actions" class="flash-error-actions hidden">
+                            <span id="custom-error-reason" class="flash-error-reason">Flashing failed at high speed.</span>
+                            <button type="button" id="custom-retry-safe-btn" class="retry-safe-btn">Switch to SAFE (115,200) &amp; Retry</button>
+                        </div>
+                        <div id="custom-flash-console" class="flash-console" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <!-- Section 2: ESP32 USB Hardware Firmware Extractor -->
+                <div class="flash-card glass custom-tool-card esp-extract-card" id="esp-extract-card">
+                    <div class="custom-tool-header">
+                        <h3>2. Extract Firmware (.bin) from ESP32 via USB</h3>
+                        <p>Read &amp; extract firmware directly from any connected ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3 / ESP32-C6 over USB (Desktop Chrome/Edge/Opera on Windows/macOS/Linux or Android Chrome via USB-OTG). Reads hardware flash locally in browser memory &amp; verifies MD5 against the chip.</p>
+                    </div>
+
+                    <div class="esp-extract-mode-grid" role="group" aria-label="Firmware Extraction Mode">
+                        <button type="button" class="speed-btn active" data-extract-mode="smart">
+                            <span class="speed-name">SMART MERGED</span>
+                            <span class="speed-baud">Auto-trim Boot + PT + App</span>
+                        </button>
+                        <button type="button" class="speed-btn" data-extract-mode="full">
+                            <span class="speed-name">FULL FLASH DUMP</span>
+                            <span class="speed-baud">Raw 0x0 &rarr; Full Chip Size</span>
+                        </button>
+                        <button type="button" class="speed-btn" data-extract-mode="range">
+                            <span class="speed-name">CUSTOM RANGE</span>
+                            <span class="speed-baud">Hex Offset + Byte Length</span>
+                        </button>
+                    </div>
+
+                    <div id="esp-extract-range-row" class="custom-bin-row esp-extract-range-row hidden">
+                        <div class="custom-offset-wrap">
+                            <label class="custom-offset-label" for="esp-extract-start-input">Start Offset (Hex)</label>
+                            <input type="text" id="esp-extract-start-input" class="custom-offset-input" value="0x0" placeholder="0x0">
+                        </div>
+                        <div class="custom-offset-wrap">
+                            <label class="custom-offset-label" for="esp-extract-len-input">Length (Hex or Bytes)</label>
+                            <input type="text" id="esp-extract-len-input" class="custom-offset-input" value="0x10000" placeholder="0x10000">
+                        </div>
+                    </div>
+
+                    <div class="step-speed-bar">
+                        <span class="step-variant-label">Read Speed &amp; Flash Target</span>
+                        <div class="flash-speed-switch" role="group" aria-label="Extract Read Speed Mode">
+                            <button type="button" class="speed-btn" data-extract-baud="115200" data-speed-label="SAFE">
+                                <span class="speed-name">SAFE</span>
+                                <span class="speed-baud">115,200 baud</span>
+                            </button>
+                            <button type="button" class="speed-btn" data-extract-baud="460800" data-speed-label="FAST">
+                                <span class="speed-name">FAST</span>
+                                <span class="speed-baud">460,800 (~4x)</span>
+                            </button>
+                            <button type="button" class="speed-btn active" data-extract-baud="921600" data-speed-label="FASTER">
+                                <span class="speed-name">FASTER</span>
+                                <span class="speed-baud">921,600 (Turbo)</span>
+                            </button>
+                        </div>
+
+                        <div class="esp-extract-opts-row">
+                            <div class="custom-spi-field">
+                                <label for="esp-extract-flash-size">Target Flash Size</label>
+                                <select id="esp-extract-flash-size" class="custom-spi-select">
+                                    <option value="auto" selected>Auto-detect from Chip</option>
+                                    <option value="1MB">1 MB (0x100000)</option>
+                                    <option value="2MB">2 MB (0x200000)</option>
+                                    <option value="4MB">4 MB (0x400000)</option>
+                                    <option value="8MB">8 MB (0x800000)</option>
+                                    <option value="16MB">16 MB (0x1000000)</option>
+                                </select>
+                            </div>
+                            <label id="esp-extract-fs-wrap" class="erase-toggle-row esp-extract-fs-toggle" for="esp-extract-include-fs">
+                                <input type="checkbox" id="esp-extract-include-fs">
+                                <span>Include SPIFFS / LittleFS / Data partitions if populated</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flash-primary-actions">
+                        <button type="button" id="esp-extract-btn" class="custom-flash-btn">Extract Firmware from ESP32 (FASTER 921600)</button>
+                        <button type="button" id="esp-extract-clear-btn" class="custom-erase-btn hidden">Clear Dump</button>
+                    </div>
+
+                    <div id="esp-extract-live-panel" class="flash-live-panel hidden">
+                        <div class="flash-live-header">
+                            <span id="esp-extract-boot-pill" class="flash-boot-pill hidden">&#9888;&#65039; HOLD BOOT BUTTON IF SYNCING STALLS</span>
+                            <span id="esp-extract-stage-text" class="flash-stage-text">Idle</span>
+                            <span id="esp-extract-pct-text" class="flash-pct-text">0%</span>
+                        </div>
+                        <div class="flash-progress-track">
+                            <div id="esp-extract-progress-fill" class="flash-progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <div id="esp-extract-error-actions" class="flash-error-actions hidden">
+                            <span id="esp-extract-error-reason" class="flash-error-reason">Reading flash failed at high speed.</span>
+                            <button type="button" id="esp-extract-retry-fast-btn" class="retry-safe-btn">Retry at FAST (460,800)</button>
+                            <button type="button" id="esp-extract-retry-safe-btn" class="retry-safe-btn">Switch to SAFE (115,200) &amp; Retry</button>
+                        </div>
+                        <div id="esp-extract-console" class="flash-console" aria-live="polite"></div>
+                    </div>
+
+                    <div id="esp-extract-output" class="esp-extract-output hidden">
+                        <div class="extractor-meta-grid">
+                            <div class="extractor-meta-card">
+                                <span class="extractor-meta-label">Chip &amp; MAC</span>
+                                <strong id="esp-out-chip" class="extractor-meta-value">-</strong>
+                            </div>
+                            <div class="extractor-meta-card">
+                                <span class="extractor-meta-label">Detected Flash</span>
+                                <strong id="esp-out-flash" class="extractor-meta-value">-</strong>
+                            </div>
+                            <div class="extractor-meta-card">
+                                <span class="extractor-meta-label">MD5 Integrity</span>
+                                <strong id="esp-out-md5" class="extractor-meta-value">-</strong>
+                            </div>
+                            <div class="extractor-meta-card">
+                                <span class="extractor-meta-label">Output Binary</span>
+                                <strong id="esp-out-size" class="extractor-meta-value">-</strong>
+                            </div>
+                        </div>
+
+                        <div id="esp-out-stages" class="extractor-results"></div>
+
+                        <div class="flash-primary-actions">
+                            <button type="button" id="esp-out-download-merged-btn" class="custom-flash-btn">Download Merged .bin</button>
+                            <button type="button" id="esp-out-zip-btn" class="custom-download-btn hidden">Download All Stages (.ZIP)</button>
+                            <button type="button" id="esp-out-send-btn" class="custom-download-btn hidden">Load Merged .bin into Flasher &#8593;</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: USB Drivers & Cross-Platform Setup -->
+            <section class="driver-section">
+                <h2>3. Cross-Platform USB Drivers &amp; Notes</h2>
+                <div class="driver-card glass">
+                    <div class="driver-info">
+                        <h3>Windows, macOS, Linux &amp; Android USB-OTG</h3>
+                        <p><strong>Windows &amp; Linux:</strong> Uses Chrome/Edge/Opera Web Serial API over OS COM/ttyUSB drivers. Install CH340/CH341 or CP210x drivers below if your board port does not appear.</p>
+                        <p><strong>macOS (Apple Silicon &amp; Intel):</strong> Uses Web Serial over native macOS IOKit <code>/dev/cu.*</code> serial ports (Chrome, Edge, or Opera). Modern macOS includes CP210x, FTDI, and CDC-ACM drivers built in; install Silicon Labs VCP or WCH macOS drivers only for older adapters.</p>
+                        <p><strong>Android Chrome (USB-OTG):</strong> Uses WebUSB directly via <code>js/webusb-serial.js</code> (CP210x, CH34x, FTDI, and native ESP32 USB CDC-ACM) with <strong>zero app or driver install required</strong>.</p>
+                        <p class="warning-text">Hardware safety: If your board has a physical power toggle switch, keep it OFF while flashing or extracting over USB.</p>
+                    </div>
+                    <div class="driver-links-grid">
+                        <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener noreferrer" class="driver-btn">
+                            <span class="btn-title">CH340 / CH341 Driver (Win)</span>
+                            <span class="btn-desc">Windows VCP driver for WCH CH340/CH341 USB-UART chips</span>
+                        </a>
+                        <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener noreferrer" class="driver-btn">
+                            <span class="btn-title">CP210x VCP Drivers (Win / macOS)</span>
+                            <span class="btn-desc">Silicon Labs VCP drivers for Windows &amp; macOS</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>REDIHAT LABS Open-Source Flash &amp; Extract Tool &bull; MIT License</p>
+            <p class="footer-links">Powered by <a href="https://redihatlabs.in" target="_blank" rel="noopener noreferrer">redihatlabs.in</a></p>
+        </footer>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
